@@ -1,0 +1,41 @@
+class LRUCache {
+    constructor(capacity) {
+        this.capacity = capacity;
+        // JavaScript Map inherently preserves insertion order!
+        // The first inserted key is at the beginning, the last at the end.
+        this.cache = new Map();
+    }
+
+    get(key) {
+        if (!this.cache.has(key)) {
+            return null;
+        }
+        
+        // Move the accessed item to the end (Most Recently Used)
+        const value = this.cache.get(key);
+        this.cache.delete(key);
+        this.cache.set(key, value);
+        
+        return value;
+    }
+
+    set(key, value) {
+        if (this.cache.has(key)) {
+            // Delete it to update its position
+            this.cache.delete(key);
+        } else if (this.cache.size >= this.capacity) {
+            // Remove the Least Recently Used item (first item in the Map)
+            const firstKey = this.cache.keys().next().value;
+            this.cache.delete(firstKey);
+        }
+        
+        // Insert as Most Recently Used
+        this.cache.set(key, value);
+    }
+    
+    clear() {
+        this.cache.clear();
+    }
+}
+
+module.exports = LRUCache;

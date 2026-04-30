@@ -1,0 +1,64 @@
+/**
+ * Solves the 0/1 Knapsack Problem for Meal Planning
+ * @param {Array} recipes - The list of available recipes
+ * @param {Number} maxTime - The maximum total time (weight capacity)
+ * @returns {Object} - Optimal set of recipes to cook
+ */
+const knapsackMealPlanner = (recipes, maxTime) => {
+    // If no recipes or no time, return empty
+    if (!recipes || recipes.length === 0 || maxTime <= 0) {
+        return { recipes: [], maxScore: 0, totalTime: 0 };
+    }
+
+    const n = recipes.length;
+    
+    // dp[i][w] will represent the max score we can get with first i recipes and max time w
+    const dp = Array.from({ length: n + 1 }, () => Array(maxTime + 1).fill(0));
+
+    for (let i = 1; i <= n; i++) {
+        const recipe = recipes[i - 1];
+        // Weight is total cooking time
+        const weight = (recipe.prep_time || 0) + (recipe.cook_time || 0);
+        
+        // Value is how 'good' the recipe is. We use servings or fallback to 5
+        const value = recipe.servings || 5; 
+
+        for (let w = 1; w <= maxTime; w++) {
+            if (weight <= w) {
+                // We can either include this recipe or not. Take the max.
+                dp[i][w] = Math.max(dp[i - 1][w], value + dp[i - 1][w - weight]);
+            } else {
+                // Recipe takes too long, can't include it
+                dp[i][w] = dp[i - 1][w];
+            }
+        }
+    }
+
+    // Now, backtrack to find exactly which recipes were selected
+    let w = maxTime;
+    let maxScore = dp[n][maxTime];
+    const selectedRecipes = [];
+    let totalTime = 0;
+
+    for (let i = n; i > 0 && maxScore > 0; i--) {
+        // If the value changed, we selected the (i-1)th recipe
+        if (maxScore !== dp[i - 1][w]) {
+            const recipe = recipes[i - 1];
+            const weight = (recipe.prep_time || 0) + (recipe.cook_time || 0);
+            const value = recipe.servings || 5;
+            
+            selectedRecipes.push(recipe);
+            totalTime += weight;
+            maxScore -= value;
+            w -= weight;
+        }
+    }
+
+    return {
+        recipes: selectedRecipes,
+        maxScore: dp[n][maxTime],
+        totalTime
+    };
+};
+
+module.exports = { knapsackMealPlanner };
